@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>감정 날씨 일기</title>
 <meta name="description" content="감정 날씨 일기 — 오늘 마음 날씨를 하나 골라 달력에 채우는 감정 일기. 140자 메모와 달력 내보내기.">
 <link rel="canonical" href="https://jini5098.github.io/365/">
@@ -278,7 +278,17 @@
   <section class="card" style="padding:14px 16px;">
     <div class="tools">
       <button class="btn ghost" id="exportBtn">내보내기</button>
+      <button class="btn ghost" id="importBtn">불러오기</button>
       <button class="btn ghost" id="resetBtn">전체 초기화</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <div id="importPanel" role="group" aria-label="불러오기 확인" style="display:none; margin-top:12px; padding:12px; border:1px solid #e6dfd0; border-radius:12px; background:#fffdf8;">
+      <p id="importSummary" style="margin:0 0 10px; font-size:13px; color:#4b5364; line-height:1.55;"></p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn" id="importMerge" style="font-size:12.5px; padding:9px 12px;">새 날짜만 추가</button>
+        <button class="btn ghost" id="importReplace" style="font-size:12.5px; padding:9px 12px;">겹치는 날도 백업으로</button>
+        <button class="btn ghost" id="importCancel" style="font-size:12.5px; padding:9px 12px;">취소</button>
+      </div>
     </div>
   </section>
 
@@ -637,6 +647,82 @@
     }
   });
 
+  // ---- 도구: 불러오기(백업 복원) ----
+  var importPanel = $("importPanel"), importSummary = $("importSummary"), importFile = $("importFile");
+  var pendingImport = null;
+
+  function normalizeBackup(parsed){
+    if(!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    var out = {};
+    Object.keys(parsed).forEach(function(k){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      var rec = parsed[k];
+      if(!rec || typeof rec !== "object") return;
+      if(!MOOD_MAP[rec.mood]) return;
+      out[k] = {
+        mood: rec.mood,
+        memo: (typeof rec.memo === "string" ? rec.memo : ""),
+        ts: (typeof rec.ts === "number" ? rec.ts : 0)
+      };
+    });
+    return Object.keys(out).length ? out : null;
+  }
+
+  function closeImport(){
+    importPanel.style.display = "none";
+    pendingImport = null;
+    importFile.value = "";
+  }
+
+  function applyImport(mode){
+    if(!pendingImport) return false;
+    var added = 0, replaced = 0;
+    Object.keys(pendingImport).forEach(function(k){
+      if(data[k]){
+        if(mode === "replace"){ data[k] = pendingImport[k]; replaced++; }
+      }else{
+        data[k] = pendingImport[k]; added++;
+      }
+    });
+    var ok = saveAll(data);
+    closeImport();
+    if(!ok){ toast("저장공간을 쓸 수 없어요 😢"); return false; }
+    initTodayForm(); renderCalendar(); renderPattern();
+    toast("기록 " + (added + replaced) + "일을 불러왔어요");
+    return true;
+  }
+
+  function offerImport(text){
+    var parsed;
+    try{ parsed = JSON.parse(text); }
+    catch(e){ toast("백업 파일을 읽을 수 없어요"); return; }
+    var normalized = normalizeBackup(parsed);
+    if(!normalized){ toast("감정 날씨 일기 백업 파일이 아니에요"); return; }
+    var keys = Object.keys(normalized);
+    var overlap = keys.filter(function(k){ return !!data[k]; });
+    pendingImport = normalized;
+    importSummary.innerHTML = "백업에 <b>" + keys.length + "일</b> 기록이 있어요." +
+      (overlap.length
+        ? "<br>이 중 <b>" + overlap.length + "일</b>은 지금 기록과 겹쳐요. 어떻게 할까요?"
+        : "<br>겹치는 날은 없어서 그대로 더해요.");
+    $("importReplace").style.display = overlap.length ? "" : "none";
+    $("importMerge").textContent = overlap.length ? "새 날짜만 추가" : "불러오기";
+    importPanel.style.display = "block";
+  }
+
+  $("importBtn").addEventListener("click", function(){ importFile.click(); });
+  importFile.addEventListener("change", function(){
+    var f = importFile.files && importFile.files[0];
+    if(!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){ offerImport(String(reader.result || "")); };
+    reader.onerror = function(){ toast("파일을 열 수 없어요"); };
+    reader.readAsText(f);
+  });
+  $("importMerge").addEventListener("click", function(){ applyImport("merge"); });
+  $("importReplace").addEventListener("click", function(){ applyImport("replace"); });
+  $("importCancel").addEventListener("click", closeImport);
+
   $("resetBtn").addEventListener("click", function(){
     if(!confirm("정말 모든 기록을 지울까요?\n이 작업은 되돌릴 수 없어요.")) return;
     data = {};
@@ -661,7 +747,19 @@
   window.__diary = {
     getAll:function(){ return loadAll(); },
     today:TODAY,
-    moods:MOODS.map(function(m){return m.id;})
+    moods:MOODS.map(function(m){return m.id;}),
+    importText:function(text, mode){
+      var parsed; try{ parsed = JSON.parse(text); }catch(e){ return false; }
+      var n = normalizeBackup(parsed);
+      if(!n){ return false; }
+      pendingImport = n;
+      return applyImport(mode || "merge");
+    },
+    setDay:function(key, mood, memo){
+      data[key] = {mood:mood, memo:memo||"", ts:Date.now()};
+      saveAll(data); renderCalendar(); renderPattern();
+      return true;
+    }
   };
 })();
 </script>
