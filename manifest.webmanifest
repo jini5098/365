@@ -1,0 +1,19 @@
+{
+  "name": "감정 날씨 일기 · 365",
+  "short_name": "감정 날씨",
+  "description": "오늘 마음 날씨를 하나 골라 달력에 채우는 365 감정 일기",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f6f3",
+  "theme_color": "#2b5bd7",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
