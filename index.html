@@ -334,26 +334,158 @@
     .cell .mini{width:25px; height:25px;}
   }
   @media (min-width:980px){
-    .shell{
-      max-width:1016px; padding:34px 44px 72px;
+    .shell{max-width:1016px; padding:34px 44px 72px;}
+    .hero{padding:18px 0 18px;}
+    .hero h1{font-size:32px;}
+    .tabs{max-width:396px;}
+    #paneMine{
       display:grid;
       grid-template-columns:minmax(0,396px) minmax(0,1fr);
       column-gap:56px;
       align-items:start;
     }
-    .topbar{grid-column:1 / -1;}
-    .hero{grid-column:1; grid-row:2; padding:18px 0 22px;}
-    .hero h1{font-size:32px;}
-    #todaySec{grid-column:1; grid-row:3;}
-    #toolsSec{grid-column:1; grid-row:4;}
-    #calSec{grid-column:2; grid-row:2 / span 2; border-top:none; padding-top:6px;}
-    #patSec{grid-column:2; grid-row:4;}
-    footer{grid-column:1 / -1;}
+    #todaySec{grid-column:1; grid-row:1;}
+    #toolsSec{grid-column:1; grid-row:2; padding-bottom:6px;}
+    #calSec{grid-column:2; grid-row:1 / span 2; border-top:none; padding-top:6px;}
+    #patSec{grid-column:2; grid-row:3;}
+    #paneShared{max-width:620px; margin:0 auto;}
     .cell .mini{width:23px; height:23px;}
   }
   @media (prefers-reduced-motion: reduce){
     *{animation:none !important; transition:none !important;}
   }
+
+  /* ---------- 상단 계정 버튼 ---------- */
+  .top-actions{display:flex; align-items:center; gap:8px;}
+  .account-btn{
+    height:34px; padding:0 14px; border-radius:999px;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink);
+    font-family:inherit; font-size:12.5px; font-weight:700; letter-spacing:-.02em;
+    cursor:pointer; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    transition:border-color .15s, color .15s, transform .1s, background .15s;
+  }
+  .account-btn:hover{border-color:var(--ink-3);}
+  .account-btn:active{transform:scale(.96);}
+  .account-btn.on{background:var(--ink); color:var(--bg); border-color:var(--ink);}
+
+  /* ---------- 탭 ---------- */
+  .tabs{
+    display:flex; gap:4px; padding:4px; margin:0 0 20px;
+    background:var(--surface-2); border-radius:14px; border:1px solid var(--line-soft);
+  }
+  .tab{
+    flex:1; padding:10px 8px; border:none; border-radius:10px; background:transparent;
+    color:var(--ink-2); font-family:inherit; font-size:13.5px; font-weight:700; letter-spacing:-.02em;
+    cursor:pointer; transition:background .15s, color .15s;
+  }
+  .tab.sel{background:var(--surface); color:var(--ink); box-shadow:var(--shadow);}
+  .pane[hidden]{display:none !important;}
+
+  /* ---------- 동기화 배지 ---------- */
+  .head-right{display:flex; align-items:center; gap:8px; min-width:0;}
+  .sync-badge{
+    font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px;
+    background:var(--surface-2); color:var(--ink-2); white-space:nowrap; letter-spacing:0;
+  }
+  .sync-badge.ok{color:#2f7d4f; background:rgba(47,125,79,.12);}
+  .sync-badge.offline{color:#a3584f; background:rgba(163,88,79,.14);}
+  html[data-theme="dark"] .sync-badge.ok{color:#7fcf9f; background:rgba(127,207,159,.14);}
+  html[data-theme="dark"] .sync-badge.offline{color:#e3a199; background:rgba(227,161,153,.14);}
+
+  /* ---------- 계정 모달 ---------- */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(15,17,19,.46);
+    display:flex; align-items:center; justify-content:center; padding:18px; z-index:80;
+  }
+  .modal-backdrop[hidden]{display:none;}
+  .modal-card{
+    position:relative; width:100%; max-width:380px; max-height:88vh; overflow:auto;
+    background:var(--surface); color:var(--ink); border:1px solid var(--line);
+    border-radius:22px; padding:24px 22px 20px; box-shadow:0 20px 60px rgba(0,0,0,.25);
+  }
+  .modal-card h2{margin:0 0 8px; font-size:19px; font-weight:800; letter-spacing:-.04em;}
+  .modal-x{
+    position:absolute; top:12px; right:12px; width:30px; height:30px; border-radius:50%;
+    border:none; background:var(--surface-2); color:var(--ink-2); font-size:13px; cursor:pointer;
+  }
+  .modal-desc{margin:0 0 16px; font-size:13px; line-height:1.6; color:var(--ink-2);}
+  .modal-note{margin:14px 0 0; font-size:11.5px; line-height:1.6; color:var(--ink-3);}
+  .field{display:block; margin-bottom:12px;}
+  .field span{display:block; margin-bottom:5px; font-size:12px; font-weight:700; color:var(--ink-2);}
+  .field input, .txt{
+    width:100%; padding:12px 14px; border-radius:13px; border:1px solid var(--line);
+    background:var(--bg); color:var(--ink); font-family:inherit; font-size:14.5px; letter-spacing:-.01em;
+  }
+  .field input:focus, .txt:focus{outline:none; border-color:var(--ink-3);}
+  .form-err{min-height:18px; margin:2px 0 10px; font-size:12.5px; font-weight:600; color:#c0564b;}
+  html[data-theme="dark"] .form-err{color:#f09a90;}
+  .modal-actions{display:flex; flex-direction:column; gap:8px;}
+  .modal-actions .btn{width:100%;}
+  .acc-hello{margin:0 0 12px; font-size:14px; color:var(--ink);}
+
+  /* ---------- 같이 쓰기 ---------- */
+  .share-card{
+    padding:16px; border:1px solid var(--line); border-radius:18px; background:var(--surface);
+  }
+  .share-desc{margin:6px 0 14px; font-size:13.5px; line-height:1.65; color:var(--ink-2);}
+  .inline-row{display:flex; gap:8px; align-items:stretch;}
+  .inline-row .txt{flex:1; min-width:0;}
+  .btn.small{padding:11px 14px; font-size:13px; border-radius:12px; width:auto; flex:none;}
+  .btn.primary.small{width:auto;}
+  .code-input{text-transform:uppercase; letter-spacing:.16em; font-weight:700;}
+  .room-card{
+    padding:14px 15px; border:1px solid var(--line); border-radius:16px; background:var(--surface);
+    display:flex; flex-direction:column; gap:10px; margin-bottom:10px;
+  }
+  .room-card-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px;}
+  .room-name{font-size:14.5px; font-weight:800; letter-spacing:-.03em; word-break:break-word;}
+  .room-meta{font-size:11.5px; color:var(--ink-3); flex:none;}
+  .room-card-bottom{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .invite-code{
+    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size:15px; font-weight:700; letter-spacing:.14em; padding:5px 10px; border-radius:9px;
+    background:var(--surface-2); color:var(--ink);
+  }
+  .invite-code.small{font-size:13px; padding:4px 8px;}
+  .room-card-bottom .room-open{margin-left:auto;}
+  .room-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+  .room-title-row{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px;}
+  .room-title{margin:0; font-size:19px; font-weight:800; letter-spacing:-.04em; word-break:break-word;}
+  .invite-box{
+    display:flex; align-items:center; gap:8px; margin-bottom:14px; padding:10px 12px;
+    border:1px dashed var(--line); border-radius:14px;
+  }
+  .invite-label{font-size:11.5px; font-weight:700; color:var(--ink-3); letter-spacing:.02em;}
+  .invite-box .invite-code{background:transparent; padding:0;}
+  .invite-box .btn{margin-left:auto;}
+  .picker.compact{gap:7px;}
+  .picker.compact .mood-btn{padding:8px 2px 7px; border-radius:13px; gap:2px;}
+  .picker.compact .mood-btn .ic{width:26px; height:26px;}
+  .picker.compact .mood-btn .ic svg{width:26px; height:26px;}
+  .picker.compact .mood-btn .nm{font-size:10.5px;}
+  .picker.compact .mood-btn .fe{display:none;}
+  .date-row{display:flex; align-items:center; gap:10px; margin:12px 0 10px;}
+  .date-row label{font-size:12px; font-weight:700; color:var(--ink-2); flex:none;}
+  .date-row input{flex:1; padding:9px 12px; font-size:13.5px;}
+  .feed-item{
+    display:flex; gap:12px; padding:14px; border:1px solid var(--line-soft); border-radius:16px;
+    background:var(--surface); margin-bottom:9px;
+  }
+  .feed-ic{
+    width:42px; height:42px; flex:none; border-radius:13px; display:flex; align-items:center; justify-content:center;
+    background:var(--cell-bg); border:1px solid var(--cell-line);
+  }
+  .feed-ic svg{display:block;}
+  .feed-body{min-width:0; flex:1;}
+  .feed-top{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap;}
+  .feed-who{font-size:13.5px; font-weight:800; letter-spacing:-.02em;}
+  .feed-date{font-size:11.5px; color:var(--ink-3);}
+  .feed-me{
+    font-size:10px; font-weight:700; padding:1px 6px; border-radius:999px;
+    background:var(--surface-2); color:var(--ink-2);
+  }
+  .feed-mood{font-size:12px; color:var(--ink-2); margin-top:1px; font-weight:600;}
+  .feed-memo{margin-top:8px; font-size:13.5px; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
 </style>
 </head>
 <body>
@@ -361,9 +493,12 @@
 
   <div class="topbar">
     <div class="wordmark"><span class="dot"></span>365</div>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="다크 모드로 바꾸기" title="테마 바꾸기">
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" id="themeIcon"></svg>
-    </button>
+    <div class="top-actions">
+      <button class="account-btn" id="accountBtn" type="button">로그인</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="다크 모드로 바꾸기" title="테마 바꾸기">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" id="themeIcon"></svg>
+      </button>
+    </div>
   </div>
 
   <header class="hero">
@@ -371,11 +506,17 @@
     <h1>오늘 마음은<span>어떤 날씨인가요?</span></h1>
   </header>
 
+  <nav class="tabs" role="tablist" aria-label="화면 고르기">
+    <button class="tab sel" id="tabBtnMine" type="button" role="tab" aria-selected="true" aria-controls="paneMine">내 일기</button>
+    <button class="tab" id="tabBtnShared" type="button" role="tab" aria-selected="false" aria-controls="paneShared">같이 쓰기</button>
+  </nav>
+
+  <div class="pane" id="paneMine" role="tabpanel" aria-labelledby="tabBtnMine">
   <!-- 오늘 기록 -->
   <section class="section" id="todaySec" style="border-top:none; padding-top:0;">
     <div class="section-head">
       <h2>오늘의 마음 날씨</h2>
-      <span class="sub" id="todayState">하나만 골라요</span>
+      <span class="head-right"><span class="sync-badge" id="syncBadge" hidden></span><span class="sub" id="todayState">하나만 골라요</span></span>
     </div>
     <div class="picker" id="picker" role="group" aria-label="마음 날씨 고르기"></div>
 
@@ -451,8 +592,100 @@
       </div>
     </div>
   </section>
+  </div><!-- /paneMine -->
 
-  <footer>마음은 날마다 바뀌어요.<br>어떤 날씨든 괜찮아요.<br><span style="display:inline-block; margin-top:10px; opacity:.75;">기록은 이 기기에 저장되고, 내보내기로 백업할 수 있어요.</span></footer>
+  <!-- 같이 쓰기 -->
+  <div class="pane" id="paneShared" role="tabpanel" aria-labelledby="tabBtnShared" hidden>
+    <section class="section" id="shLoginNotice" style="border-top:none; padding-top:0;" hidden>
+      <div class="share-card">
+        <h2 style="margin:0 0 4px; font-size:19px; font-weight:800; letter-spacing:-.04em;">같이 일기 쓰기</h2>
+        <p class="share-desc">친구나 가족과 초대 코드로 방을 만들어 감정 날씨를 함께 나눠요.<br>먼저 내 계정으로 로그인해 주세요.</p>
+        <button class="btn primary" id="shLoginBtn" type="button">로그인 / 가입하기</button>
+      </div>
+    </section>
+
+    <div id="shMain" hidden>
+      <section class="section" id="shSetupSec" style="border-top:none; padding-top:0;">
+        <div class="section-head"><h2>새 방 만들기</h2></div>
+        <div class="share-card">
+          <div class="inline-row">
+            <input class="txt" id="roomNameInput" type="text" maxlength="30" placeholder="방 이름 (비워도 돼요)" aria-label="방 이름">
+            <button class="btn primary small" id="roomCreateBtn" type="button">방 만들기</button>
+          </div>
+        </div>
+        <div class="section-head" style="margin-top:20px;"><h2>초대 코드로 들어가기</h2></div>
+        <div class="share-card">
+          <div class="inline-row">
+            <input class="txt code-input" id="roomCodeInput" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="초대 코드 6자리" aria-label="초대 코드">
+            <button class="btn primary small" id="roomJoinBtn" type="button">참가하기</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="shRoomsSec">
+        <div class="section-head"><h2>내가 속한 방</h2><span class="sub" id="roomCountSub"></span></div>
+        <div id="roomList"></div>
+      </section>
+    </div>
+
+    <section class="section" id="shRoomView" style="border-top:none; padding-top:0;" hidden>
+      <div class="room-head">
+        <button class="btn ghost small" id="roomBackBtn" type="button">← 방 목록</button>
+        <button class="btn ghost small" id="roomRefreshBtn" type="button">새로고침</button>
+      </div>
+      <div class="room-title-row">
+        <h2 class="room-title" id="rvName">—</h2>
+        <span class="sub" id="rvMeta" style="font-size:12px; color:var(--ink-3); font-weight:600; flex:none;"></span>
+      </div>
+      <div class="invite-box">
+        <span class="invite-label">초대 코드</span>
+        <code class="invite-code" id="rvCode">------</code>
+        <button class="btn small" id="rvCopyBtn" type="button">코드 복사</button>
+      </div>
+      <div class="share-card" id="rvForm">
+        <div class="section-head" style="margin-bottom:10px;"><h2 id="rvFormTitle">오늘 마음 날씨 남기기</h2></div>
+        <div class="picker compact" id="rvPicker" role="group" aria-label="같이 쓰기 마음 날씨 고르기"></div>
+        <div class="date-row"><label for="rvDate">날짜</label><input type="date" id="rvDate" class="txt"></div>
+        <textarea class="memo" id="rvMemo" maxlength="140" placeholder="함께 나눌 한 줄 메모 (선택)" aria-label="같이 쓰기 한 줄 메모"></textarea>
+        <div class="memo-meta"><span id="rvMemoCount">0</span>/140</div>
+        <div class="save-row"><button class="btn primary" id="rvPostBtn" type="button" disabled>방에 올리기</button></div>
+        <p class="note" id="rvNote"></p>
+      </div>
+      <div class="section-head" style="margin-top:22px;"><h2>함께 쓴 마음 날씨</h2><span class="sub" id="rvCountSub"></span></div>
+      <div id="rvFeed"></div>
+    </section>
+  </div><!-- /paneShared -->
+
+  <footer>마음은 날마다 바뀌어요.<br>어떤 날씨든 괜찮아요.<br><span style="display:inline-block; margin-top:10px; opacity:.75;">기록은 이 기기에 저장되고, 로그인하면 내 계정에 동기화돼요.<br>내보내기로 언제든 백업할 수 있어요.</span></footer>
+</div>
+
+<!-- 계정 모달 -->
+<div class="modal-backdrop" id="accountModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="accTitle">
+    <button class="modal-x" id="accClose" type="button" aria-label="닫기">✕</button>
+    <div id="accLoggedOut">
+      <h2 id="accTitle">어디서든 내 일기</h2>
+      <p class="modal-desc">이름과 비밀번호만 넣으면 어떤 기기에서도 내 감정 날씨 일기를 불러오고 저장할 수 있어요.</p>
+      <label class="field"><span>이름</span><input id="accUser" type="text" maxlength="20" autocomplete="username" placeholder="예: 윤진 (2~20자)"></label>
+      <label class="field"><span>비밀번호</span><input id="accPass" type="password" maxlength="100" autocomplete="current-password" placeholder="4자 이상"></label>
+      <p class="form-err" id="accErr" role="alert"></p>
+      <div class="modal-actions">
+        <button class="btn primary" id="loginBtn" type="button">로그인</button>
+        <button class="btn" id="registerBtn" type="button">처음이면 가입하기</button>
+      </div>
+      <p class="modal-note">비밀번호는 원래 글자로 저장하지 않고 암호 해시(PBKDF2)로만 보관해요.</p>
+    </div>
+    <div id="accLoggedIn" hidden>
+      <h2>내 계정</h2>
+      <p class="acc-hello"><b id="accName">—</b>님으로 로그인했어요.</p>
+      <p class="modal-desc" id="accSyncText">이 기기의 기록을 계정과 동기화했어요.</p>
+      <div class="modal-actions">
+        <button class="btn primary" id="syncNowBtn" type="button">지금 동기화</button>
+        <button class="btn" id="logoutBtn" type="button">로그아웃</button>
+      </div>
+      <p class="modal-note">로그아웃해도 이 기기에 저장된 기록은 남아 있어요.</p>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -477,7 +710,9 @@
   var STORE_KEY  = "emotion_weather_diary_v1";         // 기존 키 그대로 유지
   var AI_KEY     = "emotion_weather_diary_v1__ai";     // AI가 넣은 날의 표시(덮어쓰기 판단용)
   var THEME_KEY  = "emotion_weather_diary_theme";
-  var REMOTE_URL = "data/entries.json";                // Vector가 갱신하는 자동 기록
+  var API_BASE   = "https://diary-365-api.jinijini5098.workers.dev";
+  var AUTH_KEY   = "emotion_weather_diary_auth_v1";
+  var PENDING_KEY = "emotion_weather_diary_pending_v1";
 
   /* ---------- 아이콘 (도형 조합) ---------- */
   function icon(id, size){
@@ -727,6 +962,7 @@
     toast("오늘 날씨를 기록했어요");
     renderCalendar(); renderPattern();
     if(previewKey === TODAY){ showPreview(TODAY); }
+    queueEntrySync(TODAY);
   });
 
   /* ---------- 달력 ---------- */
@@ -891,12 +1127,12 @@
 
   function applyImport(mode){
     if(!pendingImport) return false;
-    var added = 0, replaced = 0;
+    var added = 0, replaced = 0, touched = [];
     Object.keys(pendingImport).forEach(function(k){
       if(data[k]){
-        if(mode === "replace"){ data[k] = pendingImport[k]; replaced++; delete marks[k]; }
+        if(mode === "replace"){ data[k] = pendingImport[k]; replaced++; touched.push(k); delete marks[k]; }
       }else{
-        data[k] = pendingImport[k]; added++; delete marks[k];
+        data[k] = pendingImport[k]; added++; touched.push(k); delete marks[k];
       }
     });
     var ok = saveAll(data);
@@ -905,6 +1141,7 @@
     if(!ok){ toast("저장공간을 쓸 수 없어요"); return false; }
     initTodayForm(true); renderCalendar(); renderPattern();
     toast("기록 " + (added + replaced) + "일을 불러왔어요");
+    if(auth && touched.length) queueAllSync(touched);
     return true;
   }
 
@@ -940,9 +1177,8 @@
   $("importCancel").addEventListener("click", closeImport);
 
   /* ---------- 전체 초기화 ---------- */
-  $("resetBtn").addEventListener("click", function(){
-    if(!confirm("정말 모든 기록을 지울까요?\n이 작업은 되돌릴 수 없어요.")) return;
-    data = {}; marks = {};
+  function localResetAll(){
+    data = {}; marks = {}; pending = {}; savePending(pending);
     saveAll(data); saveMarks(marks);
     selectedMood = null; previewKey = null; formDirty = false;
     preview.classList.remove("show");
@@ -953,7 +1189,35 @@
       b.classList.remove("sel"); b.setAttribute("aria-pressed","false");
     });
     renderCalendar(); renderPattern();
-    toast("모든 기록을 지웠어요");
+  }
+
+  $("resetBtn").addEventListener("click", function(){
+    if(!auth){
+      if(!confirm("정말 모든 기록을 지울까요?\n이 작업은 되돌릴 수 없어요.")) return;
+      localResetAll();
+      toast("모든 기록을 지웠어요");
+      return;
+    }
+    if(!confirm("정말 모든 기록을 지울까요?\n계정에 동기화된 기록도 함께 지워져요. 되돌릴 수 없어요.")) return;
+    var keys = Object.keys(data);
+    var btn = $("resetBtn"); btn.disabled = true;
+    setSyncBadge("busy", "지우는 중…");
+    var chain = Promise.resolve(true);
+    keys.forEach(function(k){
+      chain = chain.then(function(ok){
+        if(!ok) return false;
+        return api("DELETE", "/api/entries/" + encodeURIComponent(k)).then(function(){ return true; });
+      });
+    });
+    chain.then(function(ok){
+      localResetAll();
+      toast(ok ? "모든 기록을 지웠어요" : "이 기기 기록만 지웠어요. 계정 기록은 일부 남아 있을 수 있어요");
+      setSyncBadge(ok ? "ok" : "offline", ok ? "동기화됨" : "오프라인");
+    }).catch(function(err){
+      localResetAll();
+      if(err && err.status === 401) handleAuthExpired();
+      else { setSyncBadge("offline", "오프라인"); toast("이 기기 기록만 지웠어요. 계정 기록은 일부 남아 있을 수 있어요"); }
+    }).then(function(){ btn.disabled = false; });
   });
 
   /* ---------- 테마 ---------- */
@@ -983,97 +1247,563 @@
   });
   paintThemeIcon();
 
-  /* ---------- Vector 자동 기록 동기화 (data/entries.json) ---------- */
-  var SYNC = { status:"idle", added:0, updated:0, at:0, error:"" };
+  /* ---------- 계정·동기화 (Cloudflare Workers + D1) ---------- */
+  var auth = loadAuth();
+  var pending = loadPending();
+  var syncBadge = $("syncBadge");
+  var accountBtn = $("accountBtn");
+  var accountModal = $("accountModal");
+  var accErr = $("accErr");
+  var currentTab = "mine";
+  var shared = { rooms: [], room: null, entries: [], members: [], selMood: null, selDate: TODAY };
 
-  function parseRemote(parsed){
-    var src = null;
-    if(Array.isArray(parsed)){
-      src = {};
-      parsed.forEach(function(e){
-        if(e && typeof e === "object" && typeof e.date === "string") src[e.date] = e;
-      });
-    }else if(parsed && typeof parsed === "object"){
-      if(parsed.entries && typeof parsed.entries === "object" && !Array.isArray(parsed.entries)) src = parsed.entries;
-      else src = parsed;
-    }
-    if(!src) return null;
-    var out = {};
-    Object.keys(src).forEach(function(k){
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
-      var rec = src[k];
-      if(!rec || typeof rec !== "object") return;
-      if(!MOOD_MAP[rec.mood]) return;
-      var ms = toMs(rec.updatedAt);
-      if(!ms) ms = toMs(rec.ts);
-      out[k] = {
-        mood: rec.mood,
-        memo: (typeof rec.memo === "string" ? rec.memo : ""),
-        ms: ms
-      };
-    });
-    return out;
+  function loadAuth(){
+    try{
+      var raw = localStorage.getItem(AUTH_KEY);
+      if(!raw) return null;
+      var o = JSON.parse(raw);
+      if(!o || typeof o.token !== "string" || !o.token) return null;
+      return o;
+    }catch(e){ return null; }
+  }
+  function saveAuth(a){
+    try{
+      if(a) localStorage.setItem(AUTH_KEY, JSON.stringify(a));
+      else localStorage.removeItem(AUTH_KEY);
+    }catch(e){}
+  }
+  function loadPending(){
+    try{
+      var raw = localStorage.getItem(PENDING_KEY);
+      var o = raw ? JSON.parse(raw) : {};
+      return (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
+    }catch(e){ return {}; }
+  }
+  function savePending(p){
+    try{
+      if(p && Object.keys(p).length) localStorage.setItem(PENDING_KEY, JSON.stringify(p));
+      else localStorage.removeItem(PENDING_KEY);
+    }catch(e){}
   }
 
-  function mergeRemote(map){
-    var added = 0, updated = 0;
-    Object.keys(map).forEach(function(k){
-      var r = map[k];
-      if(!data[k]){
-        data[k] = { mood: r.mood, memo: r.memo, ts: r.ms || Date.now() };
-        marks[k] = r.ms || Date.now();
-        added++;
-      }else if(marks[k] !== undefined){
-        // 예전에 Vector가 넣은 날 → 더 새로운 자동 기록이면 갱신
-        if((r.ms || 0) > (marks[k] || 0)){
+  function escHtml(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];
+    });
+  }
+
+  function api(method, path, body){
+    var headers = { "Accept": "application/json" };
+    if(body !== undefined && body !== null){ headers["Content-Type"] = "application/json"; }
+    if(auth && auth.token){ headers["Authorization"] = "Bearer " + auth.token; }
+    var opts = { method: method, headers: headers, cache: "no-store" };
+    if(body !== undefined && body !== null){ opts.body = JSON.stringify(body); }
+    return fetch(API_BASE + path, opts).then(function(res){
+      return res.text().then(function(txt){
+        var js = null;
+        try{ js = txt ? JSON.parse(txt) : null; }catch(e){}
+        if(!res.ok){
+          var err = new Error((js && js.message) || ("요청을 처리하지 못했어요 (" + res.status + ")"));
+          err.status = res.status;
+          err.code = js && js.error;
+          throw err;
+        }
+        return js || {};
+      });
+    }, function(){
+      var err = new Error("인터넷 연결을 확인해 주세요.");
+      err.offline = true;
+      throw err;
+    });
+  }
+
+  function setSyncBadge(state, text){
+    if(!auth){ syncBadge.hidden = true; return; }
+    syncBadge.hidden = false;
+    syncBadge.className = "sync-badge " + (state || "");
+    syncBadge.textContent = text || "";
+  }
+
+  function updateAuthUI(){
+    var logged = !!auth;
+    accountBtn.textContent = logged ? (auth.username || "내 계정") : "로그인";
+    accountBtn.classList.toggle("on", logged);
+    accountBtn.setAttribute("aria-label", logged ? "내 계정 열기" : "로그인 / 가입하기");
+    $("accLoggedOut").hidden = logged;
+    $("accLoggedIn").hidden = !logged;
+    if(logged){ $("accName").textContent = auth.username || ""; }
+    if(!logged){ syncBadge.hidden = true; }
+    $("shLoginNotice").hidden = logged;
+    $("shMain").hidden = !logged;
+    if(!logged){
+      $("shRoomView").hidden = true;
+      $("shSetupSec").hidden = false;
+      $("shRoomsSec").hidden = false;
+      shared.room = null; shared.entries = []; shared.members = []; shared.rooms = [];
+    }
+  }
+
+  function handleAuthExpired(){
+    auth = null;
+    saveAuth(null);
+    updateAuthUI();
+    toast("로그인이 풀렸어요. 다시 로그인해 주세요.");
+  }
+
+  function flushPending(){
+    if(!auth) return Promise.resolve(false);
+    var keys = Object.keys(pending);
+    if(!keys.length){ setSyncBadge("ok", "동기화됨"); return Promise.resolve(true); }
+    setSyncBadge("busy", "저장 중…");
+    var chain = Promise.resolve(true);
+    keys.forEach(function(k){
+      chain = chain.then(function(ok){
+        if(!ok) return false;
+        var rec = pending[k];
+        if(!rec || !MOOD_MAP[rec.mood]){ delete pending[k]; savePending(pending); return true; }
+        return api("PUT", "/api/entries/" + encodeURIComponent(k), { mood: rec.mood, memo: rec.memo || "" }).then(function(js){
+          var srv = (js && js.entry) || {};
+          var srvMs = toMs(srv.updatedAt);
+          if(data[k] && data[k].mood === rec.mood && (data[k].memo || "") === (rec.memo || "") && srvMs){
+            data[k].ts = srvMs; saveAll(data);
+          }
+          delete pending[k]; savePending(pending);
+          return true;
+        });
+      });
+    });
+    return chain.then(function(ok){
+      setSyncBadge(ok ? "ok" : "offline", ok ? "동기화됨" : "오프라인");
+      return ok;
+    }, function(err){
+      if(err && err.status === 401){ handleAuthExpired(); return false; }
+      setSyncBadge("offline", "오프라인");
+      return false;
+    });
+  }
+
+  function syncFromServer(){
+    if(!auth) return Promise.resolve(false);
+    setSyncBadge("busy", "동기화 중…");
+    return api("GET", "/api/entries").then(function(js){
+      var server = (js && js.entries) || {};
+      var map = {};
+      Object.keys(server).forEach(function(k){
+        var e = server[k];
+        if(!e || !MOOD_MAP[e.mood]) return;
+        map[k] = { mood: e.mood, memo: (typeof e.memo === "string" ? e.memo : ""), ms: toMs(e.updatedAt) };
+      });
+      var added = 0, updated = 0;
+      Object.keys(map).forEach(function(k){
+        var r = map[k], local = data[k];
+        if(!local){
           data[k] = { mood: r.mood, memo: r.memo, ts: r.ms || Date.now() };
-          marks[k] = r.ms || Date.now();
+          added++;
+        }else if(pending[k] === undefined && r.ms > (local.ts || 0)){
+          data[k] = { mood: r.mood, memo: r.memo, ts: r.ms || Date.now() };
           updated++;
         }
+      });
+      var pushCount = 0;
+      Object.keys(data).forEach(function(k){
+        var d = data[k], s = map[k];
+        if(!d || !MOOD_MAP[d.mood]) return;
+        if(pending[k] !== undefined || !s || (d.ts || 0) > (s.ms || 0)){
+          pending[k] = { mood: d.mood, memo: d.memo || "", ts: d.ts || Date.now() };
+          pushCount++;
+        }
+      });
+      savePending(pending);
+      if(added || updated){
+        saveAll(data);
+        if(!formDirty) initTodayForm(true);
+        renderCalendar(); renderPattern();
+        if(previewKey) showPreview(previewKey);
       }
-      // 그 외(사용자가 직접 쓴 날)는 절대 덮어쓰지 않는다
+      return flushPending().then(function(ok){
+        $("accSyncText").textContent = "서버에서 " + added + "일을 받았어요." + (pushCount ? " 이 기기의 " + pushCount + "일을 계정에 올렸어요." : "");
+        if(ok && (added || updated)) toast(added ? "새 기록 " + added + "일을 받았어요" : "기록 " + updated + "일을 새로 받았어요");
+        return ok;
+      });
+    }).catch(function(err){
+      if(err && err.status === 401){ handleAuthExpired(); return false; }
+      setSyncBadge("offline", "오프라인");
+      return false;
     });
-    return { added: added, updated: updated };
   }
 
-  function syncRemote(){
-    if(typeof fetch !== "function"){ SYNC.status = "unsupported"; return Promise.resolve(SYNC); }
-    SYNC.status = "loading";
-    return fetch(REMOTE_URL + "?_=" + Date.now(), { cache:"no-store", headers:{ "Accept":"application/json" } })
-      .then(function(res){
-        if(!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      })
-      .then(function(json){
-        var map = parseRemote(json);
-        if(!map){ SYNC.status = "empty"; return SYNC; }
-        var res = mergeRemote(map);
-        SYNC.added = res.added; SYNC.updated = res.updated; SYNC.at = Date.now();
-        if(res.added || res.updated){
-          if(!saveAll(data)) toast("저장공간을 쓸 수 없어요");
-          saveMarks(marks);
-          if(!formDirty) initTodayForm(true);
-          renderCalendar(); renderPattern();
-          if(previewKey) showPreview(previewKey);
-          SYNC.status = "merged";
-          toast(res.added ? "새 기록 " + res.added + "일을 받았어요" : "기록 " + res.updated + "일을 새로 받았어요");
-        }else{
-          SYNC.status = "synced";
-        }
-        return SYNC;
-      })
-      .catch(function(err){
-        SYNC.status = "error"; SYNC.error = String(err && err.message || err);
-        return SYNC;   // 조용히 넘어간다 (오프라인·로컬 파일로 열어도 화면은 그대로)
-      });
+  function queueEntrySync(key){
+    if(!auth || !data[key]) return;
+    pending[key] = data[key];
+    savePending(pending);
+    flushPending();
+  }
+
+  function queueAllSync(keys){
+    if(!auth) return;
+    (keys || Object.keys(data)).forEach(function(k){ if(data[k]) pending[k] = data[k]; });
+    savePending(pending);
+    flushPending();
+  }
+
+  function bootAuth(){
+    if(!auth){ updateAuthUI(); return; }
+    setSyncBadge("busy", "확인 중…");
+    api("GET", "/api/auth/me").then(function(js){
+      auth.username = js.user.username;
+      auth.userId = js.user.id;
+      saveAuth(auth);
+      updateAuthUI();
+      return syncFromServer();
+    }).catch(function(err){
+      if(err && err.status === 401){ handleAuthExpired(); }
+      else { setSyncBadge("offline", "오프라인"); }
+    });
+  }
+
+  /* ---------- 계정 모달 ---------- */
+  function openAccountModal(){
+    accErr.textContent = "";
+    accountModal.hidden = false;
+    if(!auth){ setTimeout(function(){ try{ $("accUser").focus(); }catch(e){} }, 40); }
+  }
+  function closeAccountModal(){ accountModal.hidden = true; accErr.textContent = ""; }
+  accountBtn.addEventListener("click", openAccountModal);
+  $("accClose").addEventListener("click", closeAccountModal);
+  accountModal.addEventListener("click", function(e){ if(e.target === accountModal) closeAccountModal(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !accountModal.hidden) closeAccountModal(); });
+
+  function authErrorText(err){
+    if(err && err.offline) return "인터넷 연결을 확인해 주세요.";
+    if(err && err.status === 409) return err.message || "이미 쓰고 있는 이름이에요.";
+    if(err && err.status === 401) return err.message || "이름이나 비밀번호가 맞지 않아요.";
+    if(err && err.message) return err.message;
+    return "잠시 뒤에 다시 시도해 주세요.";
+  }
+
+  function doAuth(mode){
+    var username = $("accUser").value.trim();
+    var password = $("accPass").value;
+    accErr.textContent = "";
+    if(username.length < 2 || username.length > 20){ accErr.textContent = "이름은 2~20자로 써 주세요."; return; }
+    if(password.length < 4){ accErr.textContent = "비밀번호는 4자 이상으로 정해 주세요."; return; }
+    var loginBtn = $("loginBtn"), registerBtn = $("registerBtn");
+    loginBtn.disabled = true; registerBtn.disabled = true;
+    var path = mode === "register" ? "/api/auth/register" : "/api/auth/login";
+    api("POST", path, { username: username, password: password }).then(function(js){
+      auth = { token: js.token, username: js.user.username, userId: js.user.id, expiresAt: js.expiresAt };
+      saveAuth(auth);
+      $("accPass").value = "";
+      updateAuthUI();
+      closeAccountModal();
+      toast(mode === "register" ? (auth.username + "님, 가입 완료! 이제 어디서든 볼 수 있어요") : (auth.username + "님, 다시 오신 걸 환영해요"));
+      syncFromServer();
+      if(currentTab === "shared"){ refreshRooms(); }
+    }).catch(function(err){
+      accErr.textContent = authErrorText(err);
+    }).then(function(){
+      loginBtn.disabled = false; registerBtn.disabled = false;
+    });
+  }
+  $("loginBtn").addEventListener("click", function(){ doAuth("login"); });
+  $("registerBtn").addEventListener("click", function(){ doAuth("register"); });
+  $("accPass").addEventListener("keydown", function(e){ if(e.key === "Enter") doAuth("login"); });
+  $("accUser").addEventListener("keydown", function(e){ if(e.key === "Enter") $("accPass").focus(); });
+
+  $("syncNowBtn").addEventListener("click", function(){ syncFromServer(); });
+  $("logoutBtn").addEventListener("click", function(){
+    if(!auth) return;
+    api("POST", "/api/auth/logout").catch(function(){}).then(function(){
+      auth = null; saveAuth(null);
+      pending = {}; savePending(pending);
+      updateAuthUI(); closeAccountModal();
+      toast("로그아웃했어요");
+    });
+  });
+
+  /* ---------- 탭 전환 ---------- */
+  function switchTab(name){
+    currentTab = (name === "shared") ? "shared" : "mine";
+    var mine = currentTab === "mine";
+    $("paneMine").hidden = !mine;
+    $("paneShared").hidden = mine;
+    $("tabBtnMine").classList.toggle("sel", mine);
+    $("tabBtnShared").classList.toggle("sel", !mine);
+    $("tabBtnMine").setAttribute("aria-selected", mine ? "true" : "false");
+    $("tabBtnShared").setAttribute("aria-selected", mine ? "false" : "true");
+    if(!mine && auth){
+      if(shared.room){ openRoom(shared.room.id); } else { refreshRooms(); }
+    }
+  }
+  $("tabBtnMine").addEventListener("click", function(){ switchTab("mine"); });
+  $("tabBtnShared").addEventListener("click", function(){ switchTab("shared"); });
+
+  /* ---------- 같이 쓰기 ---------- */
+  function refreshRooms(){
+    if(!auth) return Promise.resolve();
+    return api("GET", "/api/rooms").then(function(js){
+      shared.rooms = js.rooms || [];
+      renderRoomList();
+    }).catch(function(err){
+      if(err && err.status === 401){ handleAuthExpired(); return; }
+      toast("방 목록을 불러오지 못했어요. " + (err && err.offline ? "인터넷 연결을 확인해 주세요." : ""));
+    });
+  }
+
+  function renderRoomList(){
+    var el = $("roomList");
+    $("roomCountSub").textContent = shared.rooms.length ? shared.rooms.length + "개" : "";
+    if(!shared.rooms.length){
+      el.innerHTML = '<div class="pat-empty">아직 방이 없어요.<br>위에서 새 방을 만들거나 초대 코드로 들어와 보세요.</div>';
+      return;
+    }
+    var html = "";
+    shared.rooms.forEach(function(r){
+      html +=
+        '<div class="room-card" data-id="' + escHtml(r.id) + '">' +
+          '<div class="room-card-top"><b class="room-name">' + escHtml(r.name) + '</b>' +
+            '<span class="room-meta">' + (r.memberCount || 1) + '명 · 일기 ' + (r.entryCount || 0) + '개</span></div>' +
+          '<div class="room-card-bottom">' +
+            '<code class="invite-code small">' + escHtml(r.code) + '</code>' +
+            '<button class="btn small room-copy" type="button" data-code="' + escHtml(r.code) + '">초대 코드 복사</button>' +
+            '<button class="btn small primary room-open" type="button" data-id="' + escHtml(r.id) + '">들어가기</button>' +
+          '</div>' +
+        '</div>';
+    });
+    el.innerHTML = html;
+  }
+
+  function copyText(text, okMsg){
+    function fallback(){
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        toast(ok ? okMsg : "복사하지 못했어요. 코드를 직접 적어 주세요");
+      }catch(e){ toast("복사하지 못했어요. 코드를 직접 적어 주세요"); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    }else{ fallback(); }
+  }
+
+  $("roomList").addEventListener("click", function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var copyBtn = t.closest(".room-copy");
+    if(copyBtn){ copyText(copyBtn.getAttribute("data-code") || "", "초대 코드를 복사했어요"); return; }
+    var card = t.closest(".room-card");
+    if(card){ openRoom(card.getAttribute("data-id")); }
+  });
+
+  $("roomCreateBtn").addEventListener("click", function(){
+    if(!auth){ openAccountModal(); return; }
+    var name = $("roomNameInput").value.trim();
+    var btn = $("roomCreateBtn"); btn.disabled = true;
+    api("POST", "/api/rooms", { name: name }).then(function(js){
+      $("roomNameInput").value = "";
+      toast("방을 만들었어요! 초대 코드 " + js.room.code);
+      shared.rooms.unshift(js.room);
+      renderRoomList();
+      openRoom(js.room.id);
+    }).catch(function(err){
+      if(err && err.status === 401) handleAuthExpired();
+      else toast(err && err.message ? err.message : "방을 만들지 못했어요");
+    }).then(function(){ btn.disabled = false; });
+  });
+
+  $("roomJoinBtn").addEventListener("click", function(){
+    if(!auth){ openAccountModal(); return; }
+    var code = $("roomCodeInput").value.trim().toUpperCase();
+    if(!/^[A-Z0-9]{6}$/.test(code)){ toast("초대 코드는 6자리 영문·숫자예요"); return; }
+    var btn = $("roomJoinBtn"); btn.disabled = true;
+    api("POST", "/api/rooms/join", { code: code }).then(function(js){
+      $("roomCodeInput").value = "";
+      toast(js.alreadyMember ? "이미 들어가 있는 방이에요" : "방에 들어왔어요!");
+      refreshRooms().then(function(){ openRoom(js.room.id); });
+    }).catch(function(err){
+      if(err && err.status === 401) handleAuthExpired();
+      else toast(err && err.message ? err.message : "방에 들어가지 못했어요");
+    }).then(function(){ btn.disabled = false; });
+  });
+  $("roomCodeInput").addEventListener("input", function(){ this.value = this.value.toUpperCase(); });
+  $("roomCodeInput").addEventListener("keydown", function(e){ if(e.key === "Enter") $("roomJoinBtn").click(); });
+
+  function findMySharedEntry(date){
+    for(var i=0;i<shared.entries.length;i++){
+      var e = shared.entries[i];
+      if(e.mine && e.date === date) return e;
+    }
+    return null;
+  }
+
+  function openRoom(id){
+    if(!auth) return Promise.resolve();
+    return api("GET", "/api/rooms/" + encodeURIComponent(id) + "/entries").then(function(js){
+      shared.room = js.room;
+      shared.members = js.members || [];
+      shared.entries = js.entries || [];
+      shared.selDate = TODAY;
+      $("shSetupSec").hidden = true;
+      $("shRoomsSec").hidden = true;
+      $("shRoomView").hidden = false;
+      $("rvDate").max = TODAY;
+      $("rvDate").value = TODAY;
+      renderRoomView();
+      prefillSharedForm();
+      try{ $("paneShared").scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){}
+      return shared.room;
+    }).catch(function(err){
+      if(err && err.status === 401){ handleAuthExpired(); return; }
+      if(err && err.status === 403){ toast(err.message || "이 방에 참여하고 있지 않아요"); refreshRooms(); return; }
+      toast(err && err.message ? err.message : "방을 불러오지 못했어요");
+    });
+  }
+
+  function renderRoomView(){
+    var r = shared.room;
+    if(!r) return;
+    $("rvName").textContent = r.name;
+    $("rvCode").textContent = r.code;
+    $("rvMeta").textContent = (r.memberCount || 0) + "명 참여 · 일기 " + shared.entries.length + "개";
+    renderSharedFeed();
+  }
+
+  function renderSharedFeed(){
+    var el = $("rvFeed");
+    $("rvCountSub").textContent = shared.entries.length ? shared.entries.length + "개" : "";
+    if(!shared.entries.length){
+      el.innerHTML = '<div class="pat-empty">아직 함께 쓴 일기가 없어요.<br>오늘의 마음 날씨를 먼저 남겨 볼까요?</div>';
+      return;
+    }
+    var html = "";
+    shared.entries.forEach(function(e){
+      var m = MOOD_MAP[e.mood] || MOODS[0];
+      var p = String(e.date).split("-");
+      var dateTxt = (+p[1]) + "월 " + (+p[2]) + "일 (" + DOW_KR[dayOfWeek(e.date)] + ")";
+      html +=
+        '<div class="feed-item">' +
+          '<span class="feed-ic" style="--cell-bg:' + tint(m.color) + ';--cell-line:' + rgba(m.color, .3) + '">' + icon(e.mood, 24) + '</span>' +
+          '<div class="feed-body">' +
+            '<div class="feed-top"><b class="feed-who">' + escHtml(e.username) + '</b><span class="feed-date">' + dateTxt + '</span>' + (e.mine ? '<span class="feed-me">나</span>' : '') + '</div>' +
+            '<div class="feed-mood">' + escHtml(m.name) + ' · ' + escHtml(m.feel) + '</div>' +
+            (e.memo ? '<div class="feed-memo">' + escHtml(e.memo) + '</div>' : '') +
+          '</div>' +
+        '</div>';
+    });
+    el.innerHTML = html;
+  }
+
+  function buildSharedPicker(){
+    var el = $("rvPicker");
+    el.innerHTML = "";
+    MOODS.forEach(function(m){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mood-btn";
+      b.setAttribute("data-id", m.id);
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", m.name + " (" + m.feel + ")");
+      b.style.setProperty("--sel-bg", tint(m.color));
+      b.style.setProperty("--sel-line", rgba(m.color, .75));
+      b.innerHTML = '<span class="ic">' + icon(m.id, 26) + '</span><span class="nm">' + m.name + '</span>';
+      b.addEventListener("click", function(){ selectSharedMood(m.id); });
+      el.appendChild(b);
+    });
+  }
+  function paintSharedSelection(id){
+    Array.prototype.forEach.call($("rvPicker").children, function(btn){
+      var on = btn.getAttribute("data-id") === id;
+      btn.classList.toggle("sel", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function selectSharedMood(id){
+    shared.selMood = id;
+    paintSharedSelection(id);
+    updateSharedFormState();
+  }
+  function updateSharedFormState(){
+    var mine = findMySharedEntry(shared.selDate);
+    $("rvPostBtn").disabled = !shared.selMood;
+    $("rvFormTitle").textContent = shared.selDate === TODAY
+      ? (mine ? "오늘 마음 날씨 고치기" : "오늘 마음 날씨 남기기")
+      : (mine ? "이 날 마음 날씨 고치기" : "이 날 마음 날씨 남기기");
+  }
+  function prefillSharedForm(){
+    var mine = findMySharedEntry(shared.selDate);
+    shared.selMood = mine ? mine.mood : null;
+    paintSharedSelection(shared.selMood);
+    $("rvMemo").value = mine ? (mine.memo || "") : "";
+    $("rvMemoCount").textContent = $("rvMemo").value.length;
+    $("rvNote").textContent = mine ? "이 날 이미 올린 일기를 고치는 거예요." : "";
+    updateSharedFormState();
+  }
+  $("rvMemo").addEventListener("input", function(){ $("rvMemoCount").textContent = this.value.length; });
+  $("rvDate").addEventListener("change", function(){
+    shared.selDate = /^\d{4}-\d{2}-\d{2}$/.test(this.value) ? this.value : TODAY;
+    prefillSharedForm();
+  });
+  $("rvPostBtn").addEventListener("click", function(){
+    if(!shared.room || !shared.selMood) return;
+    var btn = $("rvPostBtn"); btn.disabled = true;
+    var payload = { date: shared.selDate, mood: shared.selMood, memo: $("rvMemo").value.trim() };
+    api("POST", "/api/rooms/" + encodeURIComponent(shared.room.id) + "/entries", payload).then(function(js){
+      var e = js.entry;
+      var replaced = false;
+      for(var i=0;i<shared.entries.length;i++){
+        if(shared.entries[i].id === e.id){ shared.entries[i] = e; replaced = true; break; }
+      }
+      if(!replaced){
+        shared.entries.push(e);
+        shared.entries.sort(function(a,b){
+          if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return (a.updatedAt || "") < (b.updatedAt || "") ? 1 : -1;
+        });
+      }
+      renderRoomView();
+      prefillSharedForm();
+      $("rvNote").textContent = "방에 " + (replaced ? "고쳐서 " : "") + "올렸어요.";
+      toast(replaced ? "함께 쓰는 일기를 고쳤어요" : "방에 올렸어요");
+    }).catch(function(err){
+      if(err && err.status === 401){ handleAuthExpired(); return; }
+      $("rvNote").textContent = (err && err.message) ? err.message : "올리지 못했어요. 다시 시도해 주세요.";
+    }).then(function(){ updateSharedFormState(); });
+  });
+  $("roomBackBtn").addEventListener("click", function(){
+    shared.room = null; shared.entries = []; shared.members = [];
+    $("shRoomView").hidden = true;
+    $("shSetupSec").hidden = false;
+    $("shRoomsSec").hidden = false;
+    refreshRooms();
+  });
+  $("roomRefreshBtn").addEventListener("click", function(){ if(shared.room) openRoom(shared.room.id); });
+  $("rvCopyBtn").addEventListener("click", function(){ if(shared.room) copyText(shared.room.code, "초대 코드를 복사했어요"); });
+  $("shLoginBtn").addEventListener("click", openAccountModal);
+
+  function handleRoomParam(){
+    var code = "";
+    try{
+      var params = new URLSearchParams(window.location.search);
+      code = (params.get("room") || "").trim().toUpperCase();
+    }catch(e){}
+    if(!/^[A-Z0-9]{6}$/.test(code)) return;
+    switchTab("shared");
+    $("roomCodeInput").value = code;
+    if(auth) toast("초대 코드를 채웠어요. 참가하기를 눌러 주세요");
   }
 
   /* ---------- 시작 ---------- */
   buildPicker();
+  buildSharedPicker();
   initTodayForm(true);
   renderCalendar();
   renderPattern();
-  syncRemote();
+  updateAuthUI();
+  bootAuth();
+  handleRoomParam();
 
   /* ---------- 테스트 훅 ---------- */
   window.__diary = {
@@ -1093,8 +1823,11 @@
       return true;
     },
     marks: function(){ return loadMarks(); },
-    sync: syncRemote,
-    syncState: function(){ return { status: SYNC.status, added: SYNC.added, updated: SYNC.updated, at: SYNC.at, error: SYNC.error }; }
+    sync: syncFromServer,
+    syncState: function(){ return { status: syncBadge.hidden ? "signedOut" : syncBadge.textContent, pending: Object.keys(pending), tab: currentTab }; },
+    apiBase: API_BASE,
+    auth: function(){ return auth ? { username: auth.username } : null; },
+    sharedState: function(){ return { rooms: shared.rooms, room: shared.room, entries: shared.entries, members: shared.members, selMood: shared.selMood, selDate: shared.selDate }; }
   };
 })();
 </script>
