@@ -486,9 +486,76 @@
   }
   .feed-mood{font-size:12px; color:var(--ink-2); margin-top:1px; font-weight:600;}
   .feed-memo{margin-top:8px; font-size:13.5px; line-height:1.6; white-space:pre-wrap; word-break:break-word;}
+
+  /* ---------- 잠금 게이트 (접속 코드 → 이름·비번) ---------- */
+  /* 유효한 세션(접속 코드 + 로그인 둘 다 통과)이 확인되기 전에는 앱 본체를 화면에서 완전히 가린다 */
+  body.locked .shell,
+  body.locked #accountModal,
+  body.locked .toast{display:none !important;}
+  .lock-gate{
+    position:fixed; inset:0; z-index:100;
+    display:flex; align-items:center; justify-content:center;
+    padding:24px 20px;
+    padding-left:max(20px, env(safe-area-inset-left));
+    padding-right:max(20px, env(safe-area-inset-right));
+    background:var(--bg); overflow-y:auto; -webkit-overflow-scrolling:touch;
+  }
+  .lock-gate[hidden]{display:none !important;}
+  .gate-card{
+    width:100%; max-width:380px; margin:auto;
+    background:var(--surface); color:var(--ink);
+    border:1px solid var(--line); border-radius:22px;
+    padding:26px 22px 22px; box-shadow:var(--shadow);
+  }
+  .gate-brand{display:flex; align-items:center; gap:7px; font-size:12px; font-weight:800; letter-spacing:.14em; color:var(--ink-2); margin-bottom:16px;}
+  .gate-brand .dot{width:5px; height:5px; border-radius:50%; background:var(--ink); opacity:.55;}
+  .gate-card h1{margin:0 0 8px; font-size:20px; font-weight:800; letter-spacing:-.04em;}
+  .gate-desc{margin:0 0 16px; font-size:13px; line-height:1.6; color:var(--ink-2);}
+  .gate-note{margin:0 0 14px; font-size:12px; line-height:1.55; color:var(--ink-2); background:var(--surface-2); border-radius:11px; padding:9px 12px;}
+  .gate-note[hidden]{display:none;}
+  .gate-verified{margin:0 0 14px; font-size:11.5px; font-weight:700; color:var(--ink-3);}
+  .link-btn{padding:0; margin:0; border:none; background:none; color:var(--ink-2); font-family:inherit; font-size:11.5px; font-weight:700; text-decoration:underline; text-underline-offset:2px; cursor:pointer;}
+  .link-btn:hover{color:var(--ink);}
+  .field input.gate-code{font-size:21px; font-weight:800; text-align:center; letter-spacing:.28em; text-transform:uppercase; padding-left:18px;}
+  .field input.gate-code::placeholder{font-size:13px; font-weight:600; letter-spacing:.04em; color:var(--ink-3);}
 </style>
 </head>
-<body>
+<body class="locked">
+
+<!-- 잠금 게이트: 1단계 접속 코드 → 2단계 이름·비번을 모두 통과해야 앱 본체가 보인다 -->
+<div class="lock-gate" id="lockGate" role="dialog" aria-modal="true" aria-label="365 잠금 화면">
+  <div class="gate-card">
+    <div class="gate-brand"><span class="dot"></span>365</div>
+
+    <div id="gateStepCode">
+      <h1>접속 코드</h1>
+      <p class="gate-desc">이 일기는 초대받은 사람만 볼 수 있어요. 6자리 접속 코드를 넣어 주세요.</p>
+      <p class="gate-note" id="gateNote" hidden></p>
+      <label class="field"><span>접속 코드</span><input id="gateCode" class="gate-code" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="6자리 코드" aria-label="접속 코드"></label>
+      <p class="form-err" id="gateErr" role="alert"></p>
+      <div class="modal-actions">
+        <button class="btn primary" id="gateCodeBtn" type="button">확인</button>
+      </div>
+    </div>
+
+    <div id="gateStepLogin" hidden>
+      <p class="gate-verified">코드 확인됨 · <button class="link-btn" id="gateBackBtn" type="button">다른 코드 입력</button></p>
+      <div id="accLoggedOut">
+        <h1 id="accTitle">어디서든 내 일기</h1>
+        <p class="modal-desc">이름과 비밀번호만 넣으면 어떤 기기에서도 내 감정 날씨 일기를 불러오고 저장할 수 있어요.</p>
+        <label class="field"><span>이름</span><input id="accUser" type="text" maxlength="20" autocomplete="username" placeholder="2~20자 (한글·영문·숫자)"></label>
+        <label class="field"><span>비밀번호</span><input id="accPass" type="password" maxlength="100" autocomplete="current-password" placeholder="4자 이상"></label>
+        <p class="form-err" id="accErr" role="alert"></p>
+        <div class="modal-actions">
+          <button class="btn primary" id="loginBtn" type="button">로그인</button>
+          <button class="btn" id="registerBtn" type="button">처음이면 가입하기</button>
+        </div>
+        <p class="modal-note">비밀번호는 원래 글자로 저장하지 않고 암호 해시(PBKDF2)로만 보관해요.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="shell">
 
   <div class="topbar">
@@ -661,22 +728,10 @@
 
 <!-- 계정 모달 -->
 <div class="modal-backdrop" id="accountModal" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="accTitle">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="accLoggedTitle">
     <button class="modal-x" id="accClose" type="button" aria-label="닫기">✕</button>
-    <div id="accLoggedOut">
-      <h2 id="accTitle">어디서든 내 일기</h2>
-      <p class="modal-desc">이름과 비밀번호만 넣으면 어떤 기기에서도 내 감정 날씨 일기를 불러오고 저장할 수 있어요.</p>
-      <label class="field"><span>이름</span><input id="accUser" type="text" maxlength="20" autocomplete="username" placeholder="2~20자 (한글·영문·숫자)"></label>
-      <label class="field"><span>비밀번호</span><input id="accPass" type="password" maxlength="100" autocomplete="current-password" placeholder="4자 이상"></label>
-      <p class="form-err" id="accErr" role="alert"></p>
-      <div class="modal-actions">
-        <button class="btn primary" id="loginBtn" type="button">로그인</button>
-        <button class="btn" id="registerBtn" type="button">처음이면 가입하기</button>
-      </div>
-      <p class="modal-note">비밀번호는 원래 글자로 저장하지 않고 암호 해시(PBKDF2)로만 보관해요.</p>
-    </div>
     <div id="accLoggedIn" hidden>
-      <h2>내 계정</h2>
+      <h2 id="accLoggedTitle">내 계정</h2>
       <p class="acc-hello"><b id="accName">—</b>님으로 로그인했어요.</p>
       <p class="modal-desc" id="accSyncText">이 기기의 기록을 계정과 동기화했어요.</p>
       <div class="modal-actions">
@@ -1254,6 +1309,8 @@
   var accountBtn = $("accountBtn");
   var accountModal = $("accountModal");
   var accErr = $("accErr");
+  var gate = { code: "", step: "code", pendingRoom: "" };   // 접속 코드는 메모리에만 둔다(저장 안 함)
+  var lockGate = $("lockGate"), gateErr = $("gateErr"), gateNote = $("gateNote");
   var currentTab = "mine";
   var shared = { rooms: [], room: null, entries: [], members: [], selMood: null, selDate: TODAY };
 
@@ -1346,8 +1403,11 @@
   function handleAuthExpired(){
     auth = null;
     saveAuth(null);
+    gate.code = "";
     updateAuthUI();
-    toast("로그인이 풀렸어요. 다시 로그인해 주세요.");
+    closeAccountModal();
+    showGateNote("로그인이 풀렸어요. 접속 코드부터 다시 확인해 주세요.");
+    lockApp();
   }
 
   function flushPending(){
@@ -1446,18 +1506,98 @@
     flushPending();
   }
 
+  /* ---------- 잠금 게이트 (1단계 접속 코드 → 2단계 이름·비번) ---------- */
+  function lockApp(){
+    document.body.classList.add("locked");
+    lockGate.hidden = false;
+    showGateStep("code");
+  }
+  function unlockApp(){
+    document.body.classList.remove("locked");
+    lockGate.hidden = true;
+  }
+  function showGateNote(msg){
+    gateNote.textContent = msg || "";
+    gateNote.hidden = !msg;
+  }
+  function showGateStep(step){
+    gate.step = step === "login" ? "login" : "code";
+    $("gateStepCode").hidden = gate.step !== "code";
+    $("gateStepLogin").hidden = gate.step !== "login";
+    gateErr.textContent = "";
+    accErr.textContent = "";
+    if(gate.step === "login"){
+      showGateNote("");
+      setTimeout(function(){ try{ $("accUser").focus(); }catch(e){} }, 40);
+    }else{
+      setTimeout(function(){ try{ $("gateCode").focus(); }catch(e){} }, 40);
+    }
+  }
+  function verifyAccessCode(){
+    var code = ($("gateCode").value || "").trim().toUpperCase();
+    gateErr.textContent = "";
+    if(code.length !== 6){ gateErr.textContent = "6자리 접속 코드를 넣어 주세요."; return; }
+    var btn = $("gateCodeBtn");
+    btn.disabled = true;
+    fetch(API_BASE + "/api/access/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      cache: "no-store",
+      body: JSON.stringify({ code: code })
+    }).then(function(res){
+      return res.text().then(function(txt){
+        var js = null;
+        try{ js = txt ? JSON.parse(txt) : null; }catch(e){}
+        if(res.ok && js && js.valid === true){ return js; }
+        var err = new Error((js && js.message) || "접속 코드가 맞지 않아요.");
+        err.status = res.status;
+        err.code = js && js.error;
+        throw err;
+      });
+    }, function(){
+      var err = new Error("인터넷 연결을 확인해 주세요.");
+      err.offline = true;
+      throw err;
+    }).then(function(){
+      gate.code = code;
+      $("gateCode").value = "";
+      $("accPass").value = "";
+      showGateStep("login");
+    }).catch(function(err){
+      if(err && err.offline) gateErr.textContent = "인터넷 연결을 확인해 주세요.";
+      else gateErr.textContent = (err && err.message) ? err.message : "잠시 뒤에 다시 시도해 주세요.";
+    }).then(function(){ btn.disabled = false; });
+  }
+  $("gateCodeBtn").addEventListener("click", verifyAccessCode);
+  $("gateCode").addEventListener("input", function(){ this.value = this.value.toUpperCase(); });
+  $("gateCode").addEventListener("keydown", function(e){ if(e.key === "Enter") verifyAccessCode(); });
+  $("gateBackBtn").addEventListener("click", function(){
+    gate.code = "";
+    $("gateCode").value = "";
+    $("accPass").value = "";
+    showGateStep("code");
+  });
+
   function bootAuth(){
-    if(!auth){ updateAuthUI(); return; }
+    if(!auth){
+      updateAuthUI();
+      showGateStep("code");
+      return;
+    }
     setSyncBadge("busy", "확인 중…");
     api("GET", "/api/auth/me").then(function(js){
       auth.username = js.user.username;
       auth.userId = js.user.id;
       saveAuth(auth);
       updateAuthUI();
-      return syncFromServer();
+      unlockApp();
+      applyPendingRoom();
+      syncFromServer();
     }).catch(function(err){
-      if(err && err.status === 401){ handleAuthExpired(); }
-      else { setSyncBadge("offline", "오프라인"); }
+      if(err && err.status === 401){ handleAuthExpired(); return; }
+      // 세션을 확인할 수 없으면 앱은 가린 채 게이트를 보여 준다(저장된 토큰은 지우지 않음)
+      showGateNote("연결을 확인하지 못했어요. 인터넷 연결을 확인한 뒤 접속 코드를 다시 넣어 주세요.");
+      showGateStep("code");
     });
   }
 
@@ -1482,6 +1622,7 @@
   }
 
   function doAuth(mode){
+    if(!gate.code){ showGateStep("code"); return; }
     var username = $("accUser").value.trim();
     var password = $("accPass").value;
     accErr.textContent = "";
@@ -1490,16 +1631,25 @@
     var loginBtn = $("loginBtn"), registerBtn = $("registerBtn");
     loginBtn.disabled = true; registerBtn.disabled = true;
     var path = mode === "register" ? "/api/auth/register" : "/api/auth/login";
-    api("POST", path, { username: username, password: password }).then(function(js){
+    api("POST", path, { username: username, password: password, accessCode: gate.code }).then(function(js){
       auth = { token: js.token, username: js.user.username, userId: js.user.id, expiresAt: js.expiresAt };
       saveAuth(auth);
       $("accPass").value = "";
       updateAuthUI();
       closeAccountModal();
+      unlockApp();
       toast(mode === "register" ? (auth.username + "님, 가입 완료! 이제 어디서든 볼 수 있어요") : (auth.username + "님, 다시 오신 걸 환영해요"));
+      var roomApplied = applyPendingRoom();
       syncFromServer();
-      if(currentTab === "shared"){ refreshRooms(); }
+      if(currentTab === "shared" && !roomApplied){ refreshRooms(); }
     }).catch(function(err){
+      if(err && err.code === "INVALID_CODE"){
+        gate.code = "";
+        $("gateCode").value = "";
+        showGateNote("접속 코드가 맞지 않아요. 코드를 다시 넣어 주세요.");
+        showGateStep("code");
+        return;
+      }
       accErr.textContent = authErrorText(err);
     }).then(function(){
       loginBtn.disabled = false; registerBtn.disabled = false;
@@ -1516,8 +1666,11 @@
     api("POST", "/api/auth/logout").catch(function(){}).then(function(){
       auth = null; saveAuth(null);
       pending = {}; savePending(pending);
+      gate.code = "";
       updateAuthUI(); closeAccountModal();
-      toast("로그아웃했어요");
+      $("gateCode").value = ""; $("accPass").value = "";
+      showGateNote("로그아웃했어요. 다시 보려면 접속 코드를 넣어 주세요.");
+      lockApp();
     });
   });
 
@@ -1783,16 +1936,22 @@
   $("rvCopyBtn").addEventListener("click", function(){ if(shared.room) copyText(shared.room.code, "초대 코드를 복사했어요"); });
   $("shLoginBtn").addEventListener("click", openAccountModal);
 
-  function handleRoomParam(){
+  function readRoomParam(){
     var code = "";
     try{
       var params = new URLSearchParams(window.location.search);
       code = (params.get("room") || "").trim().toUpperCase();
     }catch(e){}
-    if(!/^[A-Z0-9]{6}$/.test(code)) return;
+    return /^[A-Z0-9]{6}$/.test(code) ? code : "";
+  }
+  function applyPendingRoom(){
+    if(!gate.pendingRoom || !auth) return false;
+    var code = gate.pendingRoom;
+    gate.pendingRoom = "";
     switchTab("shared");
     $("roomCodeInput").value = code;
-    if(auth) toast("초대 코드를 채웠어요. 참가하기를 눌러 주세요");
+    toast("초대 코드를 채웠어요. 참가하기를 눌러 주세요");
+    return true;
   }
 
   /* ---------- 시작 ---------- */
@@ -1801,9 +1960,9 @@
   initTodayForm(true);
   renderCalendar();
   renderPattern();
+  gate.pendingRoom = readRoomParam();
   updateAuthUI();
   bootAuth();
-  handleRoomParam();
 
   /* ---------- 테스트 훅 ---------- */
   window.__diary = {
@@ -1825,6 +1984,8 @@
     marks: function(){ return loadMarks(); },
     sync: syncFromServer,
     syncState: function(){ return { status: syncBadge.hidden ? "signedOut" : syncBadge.textContent, pending: Object.keys(pending), tab: currentTab }; },
+    locked: function(){ return document.body.classList.contains("locked"); },
+    gate: function(){ return { step: gate.step, codeVerified: !!gate.code, pendingRoom: gate.pendingRoom }; },
     apiBase: API_BASE,
     auth: function(){ return auth ? { username: auth.username } : null; },
     sharedState: function(){ return { rooms: shared.rooms, room: shared.room, entries: shared.entries, members: shared.members, selMood: shared.selMood, selDate: shared.selDate }; }
